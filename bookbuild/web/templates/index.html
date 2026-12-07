@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Library · bookbuild{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Your books</h1>
+    <p class="lede">Write in Markdown. Build print and Kindle files. Keep the cover spine honest.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('new_book') }}">New book</a>
+</section>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.books }}</span><span class="stat-label">books</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.ready }}</span><span class="stat-label">ready</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.issues }}</span><span class="stat-label">need attention</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.pages }}</span><span class="stat-label">pages total</span></div>
+</div>
+
+{% if entries %}
+<div class="grid">
+  {% for entry in entries %}
+  <a class="card" href="{{ url_for('book', slug=entry.slug) }}">
+    <div class="card-cover">
+      {% set thumb = entry.slug %}
+      <img src="{{ url_for('thumb', slug=entry.slug) }}" alt="" loading="lazy"
+           onerror="this.style.display='none';this.parentElement.classList.add('no-thumb')">
+      <div class="thumb-fallback"><span>{{ entry.title[:2]|upper }}</span></div>
+    </div>
+    <div class="card-body">
+      <div class="status status-{{ entry.status }}"><span class="status-dot"></span>{{ entry.status_label }}</div>
+      <h2>{{ entry.title }}</h2>
+      <p class="byline">{{ entry.author }}</p>
+      <div class="chips">
+        <span class="chip">{{ entry.profile_label }}</span>
+        {% if entry.trim %}<span class="chip">{{ entry.trim_label }} in</span>{% endif %}
+        {% if entry.pages %}<span class="chip">{{ entry.pages }} pp</span>{% endif %}
+        {% if entry.spine is not none %}<span class="chip">{{ "%.3f"|format(entry.spine) }} in spine</span>{% endif %}
+      </div>
+      {% if entry.status == 'issues' %}
+        <p class="note">{{ entry.blocking }} blocking preflight issue{{ '' if entry.blocking == 1 else 's' }}</p>
+      {% elif entry.status == 'unbuilt' %}
+        <p class="note">Not built yet</p>
+      {% elif entry.status == 'error' %}
+        <p class="note">{{ entry.error[:120] }}</p>
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <h2>No books yet</h2>
+  <p>Create a book from scratch, or start with the technical or poetry example.</p>
+  <a class="btn btn-primary" href="{{ url_for('new_book') }}">Create your first book</a>
+</div>
+{% endif %}
+{% endblock %}

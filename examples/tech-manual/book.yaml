@@ -1,0 +1,91 @@
+schema: 1
+profile: tech
+
+title: Reading the Wire
+subtitle: A practical guide to packet-level debugging
+author: Jeff
+language: en
+year: 2026
+edition: First Edition
+publisher: ""
+isbn: ""
+
+description_html: |
+  <p>Most network arguments end the same way: someone says the application is slow, someone else says the network is fine, and nobody has evidence. <b>Reading the Wire</b> replaces that argument with a method. Starting from a single capture on one machine, it shows how to choose a vantage point, keep a capture running without filling a disk, and turn a pile of packets into a defensible answer.</p>
+  <p>The book is built around three questions that cover most real incidents: what did we actually send, what did the other side actually receive, and what did the name resolution layer quietly change before either of those happened. Each chapter works through a realistic failure, the commands that expose it, and the point where a capture stops being useful.</p>
+  <p>Written for developers, systems administrators, and support engineers who can read a log but have never been comfortable in Wireshark. The examples use <code>tcpdump</code>, <code>tshark</code>, and <code>dig</code>, all of which are already installed or one package away. No prior packet analysis experience is assumed, and no proprietary tooling is required.</p>
+
+description_text: |
+  Most network arguments end the same way: someone says the application is slow, someone else says the network is fine, and nobody has evidence. Reading the Wire replaces that argument with a method. Starting from a single capture on one machine, it shows how to choose a vantage point, keep a capture running without filling a disk, and turn a pile of packets into a defensible answer.
+
+  The book is built around three questions that cover most real incidents: what did we actually send, what did the other side actually receive, and what did the name resolution layer quietly change before either of those happened. Each chapter works through a realistic failure, the commands that expose it, and the point where a capture stops being useful.
+
+  Written for developers, systems administrators, and support engineers who can read a log but have never been comfortable in Wireshark. The examples use tcpdump, tshark, and dig, all of which are already installed or one package away. No prior packet analysis experience is assumed, and no proprietary tooling is required.
+
+keywords:
+  - packet analysis
+  - tcpdump
+  - wireshark
+  - network troubleshooting
+  - tcp debugging
+  - dns troubleshooting
+  - network forensics
+
+categories:
+  - Computers & Technology > Networking & Cloud Computing > Network Administration
+  - Computers & Technology > Networking & Cloud Computing > Network Security
+  - Computers & Technology > Operating Systems > Linux
+
+trim: 7x10
+paper: bw-white
+chapter_start: right
+numbered_chapters: true
+chapter_label: Chapter
+pad_to_even: true
+
+typography:
+  body_size: 10.5
+  line_height: 1.5
+  margins_in:
+    top: 0.85
+    bottom: 0.85
+    outside: 0.7
+  running_heads: true
+  folio: outer
+
+frontmatter:
+  dedication: "For everyone who has ever said “it must be the network” without a capture to prove it."
+  epigraph: "The wire never lies. It just answers questions you did not think to ask."
+  epigraph_source: ""
+  copyright_extra: |
+    The commands and techniques in this book are intended for systems you own or are authorized to test. Capturing traffic on a network you do not control may violate law or policy.
+
+backmatter:
+  about_author: |
+    Jeff has spent two decades making networks explain themselves, first as a systems administrator and later as an engineer called in when the graphs look fine but the product does not. He writes about debugging, observability, and the unglamorous middle layer where most outages actually live.
+
+    He lives with a patient family, an impatient dog, and a lab rack that is louder than either.
+  also_by:
+    - "Field Notes on Observability (forthcoming)"
+  colophon: "Set in Iowan Old Style and Avenir Next. Built with bookbuild from Markdown."
+
+cover:
+  kicker: A FIELD GUIDE
+  tagline: "Choose a vantage point. Keep the capture. Read the conversation."
+  back_blurb: |
+    Most network arguments end the same way: someone says the application is slow, someone else says the network is fine, and nobody has evidence.
+
+    Reading the Wire replaces that argument with a method. Starting from a single capture on one machine, it shows how to choose a vantage point, keep a capture running without filling a disk, and turn a pile of packets into a defensible answer.
+
+    No prior packet analysis experience is assumed. The examples use tools you already have.
+  author_bio: "Jeff is a systems engineer who writes about debugging, observability, and the layer where most outages actually live."
+  pattern: grid
+  spine_text: auto
+
+print:
+  price_usd: 29.99
+  finish: matte
+
+ebook:
+  price_usd: 9.99
+  drm: false

@@ -1,0 +1,67 @@
+/* Poetry profile: verse keeps its own line breaks and spacing. */
+
+.chapters h1 {
+  font-size: 16.5pt;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 0.04em;
+  margin: 0 0 2.1em;
+  break-after: avoid;
+}
+
+.chapters h2 {
+  font-size: 11pt;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 2em 0 1.2em;
+}
+
+.chapters h3 {
+  font-size: 10pt;
+  font-style: italic;
+  font-weight: 400;
+  text-align: center;
+  margin: 1.6em 0 1em;
+}
+
+/* A stanza is a paragraph; lines inside it are separated by <br>. */
+.chapters p {
+  margin: 0;
+  text-align: left;
+  hyphens: manual;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.chapters p + p { margin-top: 1.25em; }
+.chapters h1 + p, .chapters h2 + p, .chapters h3 + p { margin-top: 0; }
+.chapters h1 + blockquote, .chapters h2 + blockquote { margin-top: 0; }
+
+.chapters blockquote {
+  margin: 0 0 1.6em 2.2em;
+  padding: 0;
+  border: 0;
+  font-style: italic;
+  font-size: 0.94em;
+  color: #444;
+}
+
+.chapters blockquote p { text-align: left; }
+
+/* Section breaks inside a poem collection. */
+.chapters hr {
+  width: 1.2in;
+  margin: 2.4em auto;
+  border-top: 0.8pt solid #b9b9b9;
+}
+
+.front .tp-title { font-size: 26pt; font-weight: 500; }
+.front .tp-subtitle { font-size: 11.5pt; }
+.front .tp-author { letter-spacing: 0.18em; }
+
+.toc-title { font-size: 16pt; font-weight: 500; }
+ul.toc li a { padding: 0.4em 0; }
+ul.toc .t { font-style: italic; }
+ul.toc .pg { font-style: normal; }

@@ -1,0 +1,20 @@
+{
+  "name": "bookbuild-editor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Live-preview Markdown editor for the bookbuild web UI",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-markdown": "^6.3.2",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@lezer/markdown": "^1.4.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

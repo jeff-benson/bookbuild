@@ -1,0 +1,7 @@
+weasyprint>=62
+pyyaml>=6
+pymupdf>=1.24
+pillow>=10
+flask>=3.0
+waitress>=3.0
+ruamel.yaml>=0.18

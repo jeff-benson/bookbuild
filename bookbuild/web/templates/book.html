@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title }} · bookbuild{% endblock %}
+
+{% block content %}
+<section class="book-head">
+  <div class="book-cover">
+    <img src="{{ url_for('thumb', slug=entry.slug) }}" alt=""
+         onerror="this.style.display='none';this.parentElement.classList.add('no-thumb')">
+    <div class="thumb-fallback"><span>{{ entry.title[:2]|upper }}</span></div>
+  </div>
+
+  <div class="book-title">
+    <div class="crumbs"><a href="{{ url_for('index') }}">Library</a> <span>/</span> {{ entry.slug }}</div>
+    <h1>{{ entry.title }}</h1>
+    <p class="byline">{{ entry.author }}</p>
+    <div class="chips">
+      <span class="chip">{{ entry.profile_label }}</span>
+      {% if book %}<span class="chip">{{ "%g"|format(book.trim[0]) }} × {{ "%g"|format(book.trim[1]) }} in</span>{% endif %}
+      {% if entry.pages %}<span class="chip">{{ entry.pages }} pages</span>{% endif %}
+      {% if entry.spine is not none %}<span class="chip">{{ "%.3f"|format(entry.spine) }} in spine</span>{% endif %}
+    </div>
+    <div class="build-state">
+      <span class="status status-{{ entry.status }}"><span class="status-dot"></span>{{ entry.status_label }}</span>
+      {% if metadata %}
+      <span class="muted">Last build {{ metadata.page_count }} pages · spine {{ "%.3f"|format(metadata.spine_in) }} in</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="book-actions">
+    <form method="post" action="{{ url_for('build', slug=entry.slug) }}">
+      <button class="btn btn-primary" {% if job and job.active %}disabled{% endif %}>
+        {% if job and job.state == 'queued' %}Queued…{% elif job and job.state == 'running' %}Building…{% else %}Build all files{% endif %}
+      </button>
+    </form>
+    {% if files %}
+    <a class="btn" href="{{ url_for('download', slug=entry.slug, kind='all') }}">Download ZIP</a>
+    <a class="btn btn-quiet" href="{{ url_for('download', slug=entry.slug, kind='interior', inline=1) }}" target="_blank">Open PDF</a>
+    {% endif %}
+  </div>
+</section>
+
+<nav class="tabs">
+  <a class="{{ 'active' if tab == 'overview' }}" href="{{ url_for('book', slug=entry.slug, tab='overview') }}">Overview</a>
+  <a class="{{ 'active' if tab == 'content' }}" href="{{ url_for('book', slug=entry.slug, tab='content') }}">Content <span class="tab-count">{{ content_files|length }}</span></a>
+  <a class="{{ 'active' if tab == 'meta' }}" href="{{ url_for('book', slug=entry.slug, tab='meta') }}">Settings</a>
+  <a class="{{ 'active' if tab == 'cover' }}" href="{{ url_for('book', slug=entry.slug, tab='cover') }}">Cover</a>
+  <a class="{{ 'active' if tab == 'assets' }}" href="{{ url_for('book', slug=entry.slug, tab='assets') }}">Images <span class="tab-count">{{ assets|length }}</span></a>
+</nav>
+
+{% if entry.status == 'failed' %}
+<div class="flash flash-error">Last build failed: {{ entry.error }}</div>
+{% endif %}
+
+{% if book_error %}
+<section class="panel panel-error">
+  <h2>This book’s settings need attention</h2>
+  <p>{{ book_error }}</p>
+  <p class="hint">Fix the YAML below. Saving is validated; invalid edits are rejected.</p>
+  <form method="post" action="{{ url_for('save_yaml', slug=entry.slug) }}">
+    <textarea class="yaml-editor" name="yaml" spellcheck="false">{{ library_yaml }}</textarea>
+    <div class="form-actions"><button class="btn btn-primary">Save book.yaml</button></div>
+  </form>
+</section>
+{% else %}
+
+{% if tab == 'overview' %}
+  {% if job %}
+  <section class="panel" id="build-panel"
+           data-job-id="{{ job.id }}"
+           data-job-state="{{ job.state }}"
+           data-log-count="{{ job.log|length }}">
+    <div class="panel-head">
+      <h2>Build</h2>
+      <span class="state state-{{ job.state }}">{{ job.state }}</span>
+    </div>
+    <pre class="log" id="job-log">{{ job.log|join('\n') }}</pre>
+    {% if job.error %}<p class="flash flash-error">{{ job.error }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if checks %}
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Preflight</h2>
+      {% set blocking = checks|selectattr('status', 'equalto', 'FAIL')|list|length %}
+      {% set warnings = checks|selectattr('status', 'equalto', 'WARN')|list|length %}
+      <span class="muted">{{ blocking }} blocking · {{ warnings }} warning{{ '' if warnings == 1 else 's' }}</span>
+    </div>
+    <table class="checks">
+      <tbody>
+      {% for check in checks %}
+        <tr class="check-{{ check.status|lower }}">
+          <td class="check-state">{{ check.status }}</td>
+          <td class="check-name">{{ check.name }}</td>
+          <td class="check-detail">{{ check.detail }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Files</h2>
+      {% if metadata %}<span class="muted">{{ metadata.page_count }} pages · {{ "%.3f"|format(metadata.spine_in) }} in spine</span>{% endif %}
+    </div>
+    {% if files %}
+    <div class="file-grid">
+      {% for file in files %}
+      <div class="file-card">
+        <div class="file-kind">{{ file.name.split('.')[-1]|upper }}</div>
+        <div class="file-label">{{ file.label }}</div>
+        <div class="file-size">{{ file.size|filesize }} · {{ file.name }}</div>
+        <div class="file-actions">
+          {% if file.kind == 'pdf' %}
+          <a class="btn btn-small" href="{{ url_for('download', slug=entry.slug, kind=file.key, inline=1) }}" target="_blank">View</a>
+          {% elif file.kind in ['txt', 'md', 'json'] %}
+          <a class="btn btn-small" href="{{ url_for('download', slug=entry.slug, kind=file.key, inline=1) }}" target="_blank">Open</a>
+          {% endif %}
+          <a class="btn btn-small btn-quiet" href="{{ url_for('download', slug=entry.slug, kind=file.key) }}">Download</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-inline">Nothing built yet. Press “Build all files” to render the book.</p>
+    {% endif %}
+  </section>
+
+  {% if files|selectattr('key', 'equalto', 'interior')|list %}
+  <section class="panel panel-preview">
+    <div class="panel-head">
+      <h2>Preview</h2>
+      <a class="muted" href="{{ url_for('download', slug=entry.slug, kind='interior', inline=1) }}" target="_blank">Open in a new tab</a>
+    </div>
+    <iframe class="pdf-frame" src="{{ url_for('download', slug=entry.slug, kind='interior', inline=1) }}#view=FitH" title="Interior preview"></iframe>
+  </section>
+  {% endif %}
+
+{% elif tab == 'content' %}
+<div class="editor-layout">
+  <aside class="panel files-panel">
+    <div class="panel-head"><h2>Manuscript</h2></div>
+    {% if content_files %}
+    <ul class="file-list">
+      {% for file in content_files %}
+      <li class="{{ 'active' if current_file == file.name }}">
+        <a href="{{ url_for('book', slug=entry.slug, tab='content', file=file.name) }}">
+          <span class="file-title">{{ file.title }}</span>
+          <span class="file-meta">{{ file.words }} words</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No chapters yet.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('new_content', slug=entry.slug) }}" class="stack">
+      <label class="small-label" for="new-file">New file</label>
+      <input id="new-file" name="name" placeholder="01-chapter.md">
+      <button class="btn btn-small">Add</button>
+    </form>
+  </aside>
+
+  <div class="editor-main">
+    {% if current_file %}
+    <form method="post" action="{{ url_for('save_content', slug=entry.slug) }}" id="editor-form">
+      <input type="hidden" name="name" value="{{ current_file }}">
+      <div class="editor-bar">
+        <input class="rename-input" name="new_name" value="{{ current_file }}" aria-label="File name">
+        <span class="muted" id="char-count">{{ current_text|length }} chars</span>
+        <div class="mode-toggle" role="group" aria-label="Editor view">
+          <button class="mode-btn is-active" type="button" data-editor-mode="live">Preview</button>
+          <button class="mode-btn" type="button" data-editor-mode="source">Markdown</button>
+        </div>
+        <button class="btn btn-primary btn-small" type="submit">Save</button>
+        <button class="btn btn-small" type="button" id="preview-btn"
+                data-url="{{ url_for('preview_content', slug=entry.slug) }}">Rendered</button>
+      </div>
+      <div class="editor-shell" id="editor-shell"
+           data-image-base="{{ url_for('book', slug=entry.slug) }}/">
+        <div class="editor-host" id="markdown-editor"></div>
+        <textarea class="editor editor-fallback" name="text" id="editor-text"
+                  spellcheck="false">{{ current_text }}</textarea>
+      </div>
+    </form>
+    <div class="preview-panel" id="preview-wrap" hidden>
+      <div class="panel-head">
+        <h2>Preview</h2>
+        <button class="btn btn-small btn-quiet" type="button" id="preview-close">Close</button>
+      </div>
+      <iframe id="preview-frame" sandbox title="Markdown preview"></iframe>
+    </div>
+    <form method="post" action="{{ url_for('delete_content', slug=entry.slug) }}"
+          data-confirm="Delete {{ current_file }}? This cannot be undone." class="danger-zone">
+      <input type="hidden" name="name" value="{{ current_file }}">
+      <button class="btn btn-small btn-danger">Delete file</button>
+    </form>
+    {% else %}
+    <div class="panel empty-inline">
+      <p>Select a file, or create one on the left.</p>
+      <p class="hint">Markdown: <code># Chapter</code>, <code>## Section</code>, code fences, tables, and <code>::: note</code> callouts. See CHEATSHEET.md in the repo.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% elif tab == 'meta' %}
+{% set typo = book.get('typography', {}) %}
+{% set margins = typo.get('margins_in', {}) %}
+<form method="post" action="{{ url_for('save_meta', slug=entry.slug) }}" class="stack settings-form">
+  <section class="panel">
+    <div class="panel-head"><h2>Identity</h2></div>
+    <div class="form-grid">
+      <div class="form-row"><label for="title">Title</label><input id="title" name="title" value="{{ book.get('title', '') }}"></div>
+      <div class="form-row"><label for="subtitle">Subtitle</label><input id="subtitle" name="subtitle" value="{{ book.get('subtitle', '') }}"></div>
+      <div class="form-row"><label for="author">Author</label><input id="author" name="author" value="{{ book.get('author', '') }}"></div>
+      <div class="form-row"><label for="year">Year</label><input id="year" name="year" type="number" value="{{ book.get('year', '') }}"></div>
+      <div class="form-row"><label for="edition">Edition</label><input id="edition" name="edition" value="{{ book.get('edition', '') }}"></div>
+      <div class="form-row"><label for="isbn">ISBN</label><input id="isbn" name="isbn" value="{{ book.get('isbn', '') }}"></div>
+      <div class="form-row"><label for="publisher">Publisher</label><input id="publisher" name="publisher" value="{{ book.get('publisher', '') }}"></div>
+      <div class="form-row"><label for="language">Language</label><input id="language" name="language" value="{{ book.get('language', 'en') }}"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Print</h2></div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="trim">Trim size</label>
+        <select id="trim" name="trim">
+          {% for key, size in trim_options %}
+          <option value="{{ key }}" {{ 'selected' if book.trim == size }}>{{ size[0] }} × {{ size[1] }} in</option>
+          {% endfor %}
+        </select>
+        <p class="hint">Interior margins and the cover spine are recalculated on every build.</p>
+      </div>
+      <div class="form-row">
+        <label for="paper">Ink and paper</label>
+        <select id="paper" name="paper">
+          {% for key, label in paper_options %}
+          <option value="{{ key }}" {{ 'selected' if book.paper == key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="chapter_start">Chapters start on</label>
+        <select id="chapter_start" name="chapter_start">
+          {% for value in chapter_starts %}
+          <option value="{{ value }}" {{ 'selected' if book.get('chapter_start') == value }}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="toc_depth">TOC depth</label>
+        <select id="toc_depth" name="toc_depth">
+          <option value="1" {{ 'selected' if book.get('toc_depth') == 1 }}>Chapters only</option>
+          <option value="2" {{ 'selected' if book.get('toc_depth') == 2 }}>Chapters and sections</option>
+        </select>
+      </div>
+      <div class="form-row checkbox-row">
+        <label class="check"><input type="checkbox" name="numbered_chapters" {{ 'checked' if book.get('numbered_chapters') }}><span>Number chapters</span></label>
+      </div>
+      <div class="form-row checkbox-row">
+        <label class="check"><input type="checkbox" name="pad_to_even" {{ 'checked' if book.get('pad_to_even') }}><span>Pad to an even page count</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Description and discovery</h2></div>
+    <div class="form-row">
+      <label for="description_html">Description (HTML, for KDP)</label>
+      <textarea id="description_html" name="description_html" rows="7">{{ book.get('description_html', '') }}</textarea>
+    </div>
+    <div class="form-row">
+      <label for="description_text">Plain-text description</label>
+      <textarea id="description_text" name="description_text" rows="5">{{ book.get('description_text', '') }}</textarea>
+      <p class="hint">Generated from the HTML at build time when left empty.</p>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="keywords">Keywords (one per line)</label>
+        <textarea id="keywords" name="keywords" rows="7">{{ book.get('keywords', [])|join('\n') }}</textarea>
+      </div>
+      <div class="form-row">
+        <label for="categories">Categories (one per line)</label>
+        <textarea id="categories" name="categories" rows="7">{{ book.get('categories', [])|join('\n') }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Typography</h2></div>
+    <div class="form-grid">
+      <div class="form-row"><label for="body_font">Body font</label><input id="body_font" name="body_font" value="{{ typo.get('body_font', '') }}"></div>
+      <div class="form-row"><label for="heading_font">Heading font</label><input id="heading_font" name="heading_font" value="{{ typo.get('heading_font', '') }}"></div>
+      <div class="form-row"><label for="mono_font">Mono font</label><input id="mono_font" name="mono_font" value="{{ typo.get('mono_font', '') }}"></div>
+      <div class="form-row"><label for="body_size">Body size (pt)</label><input id="body_size" name="body_size" type="number" step="0.1" value="{{ typo.get('body_size', 10.5) }}"></div>
+      <div class="form-row"><label for="line_height">Line height</label><input id="line_height" name="line_height" type="number" step="0.05" value="{{ typo.get('line_height', 1.5) }}"></div>
+      <div class="form-row">
+        <label for="align">Alignment</label>
+        <select id="align" name="align">
+          {% for value in layouts %}<option value="{{ value }}" {{ 'selected' if typo.get('align') == value }}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row"><label for="margin_top">Top margin (in)</label><input id="margin_top" name="margin_top" type="number" step="0.05" value="{{ margins.get('top', 0.8) }}"></div>
+      <div class="form-row"><label for="margin_bottom">Bottom margin (in)</label><input id="margin_bottom" name="margin_bottom" type="number" step="0.05" value="{{ margins.get('bottom', 0.8) }}"></div>
+      <div class="form-row"><label for="margin_outside">Outside margin (in)</label><input id="margin_outside" name="margin_outside" type="number" step="0.05" value="{{ margins.get('outside', 0.7) }}"></div>
+      <div class="form-row">
+        <label for="folio">Page numbers</label>
+        <select id="folio" name="folio">
+          {% for value in folios %}<option value="{{ value }}" {{ 'selected' if typo.get('folio') == value }}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row checkbox-row"><label class="check"><input type="checkbox" name="hyphenate" {{ 'checked' if typo.get('hyphenate') }}><span>Hyphenate</span></label></div>
+      <div class="form-row checkbox-row"><label class="check"><input type="checkbox" name="running_heads" {{ 'checked' if typo.get('running_heads') }}><span>Running heads</span></label></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Pricing</h2></div>
+    <div class="form-grid">
+      <div class="form-row"><label for="print_price">Paperback list price (USD)</label><input id="print_price" name="print_price" type="number" step="0.01" value="{{ book.get('print.price_usd', 0) }}"></div>
+      <div class="form-row"><label for="ebook_price">Kindle list price (USD)</label><input id="ebook_price" name="ebook_price" type="number" step="0.01" value="{{ book.get('ebook.price_usd', 0) }}"></div>
+    </div>
+  </section>
+
+  <div class="form-actions sticky">
+    <button class="btn btn-primary">Save settings</button>
+  </div>
+</form>
+
+<details class="panel raw-yaml">
+  <summary><h2>Advanced: edit book.yaml directly</h2></summary>
+  <form method="post" action="{{ url_for('save_yaml', slug=entry.slug) }}">
+    <textarea class="yaml-editor" name="yaml" spellcheck="false">{{ library_yaml }}</textarea>
+    <p class="hint">Every field the form does not expose lives here. Saving is validated; invalid YAML is rejected.</p>
+    <div class="form-actions"><button class="btn">Save book.yaml</button></div>
+  </form>
+</details>
+
+{% elif tab == 'cover' %}
+{% set cover = book.get('cover', {}) %}
+<div class="cover-layout">
+  <form method="post" action="{{ url_for('save_cover', slug=entry.slug) }}" enctype="multipart/form-data" class="stack cover-form">
+    <section class="panel">
+      <div class="panel-head"><h2>Front and back copy</h2></div>
+      <div class="form-row"><label for="kicker">Kicker</label><input id="kicker" name="kicker" value="{{ cover.get('kicker', '') }}" placeholder="A FIELD GUIDE"></div>
+      <div class="form-row"><label for="tagline">Tagline</label><input id="tagline" name="tagline" value="{{ cover.get('tagline', '') }}"></div>
+      <div class="form-row"><label for="back_blurb">Back cover copy</label><textarea id="back_blurb" name="back_blurb" rows="8">{{ cover.get('back_blurb', '') }}</textarea></div>
+      <div class="form-row"><label for="author_bio">Author bio</label><textarea id="author_bio" name="author_bio" rows="4">{{ cover.get('author_bio', '') }}</textarea></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Design</h2></div>
+      <div class="form-grid">
+        <div class="form-row"><label for="background">Background</label><input id="background" name="background" value="{{ cover.get('background', '') }}" placeholder="#132a36"></div>
+        <div class="form-row"><label for="background_2">Background, second stop</label><input id="background_2" name="background_2" value="{{ cover.get('background_2', '') }}" placeholder="#22485c"></div>
+        <div class="form-row"><label for="ink">Ink</label><input id="ink" name="ink" value="{{ cover.get('ink', '') }}" placeholder="#f5f1e8"></div>
+        <div class="form-row"><label for="accent">Accent</label><input id="accent" name="accent" value="{{ cover.get('accent', '') }}" placeholder="#e0a458"></div>
+        <div class="form-row">
+          <label for="pattern">Pattern</label>
+          <select id="pattern" name="pattern">
+            {% for value in patterns %}<option value="{{ value }}" {{ 'selected' if cover.get('pattern') == value }}>{{ value }}</option>{% endfor %}
+          </select>
+        </div>
+        {% set spine_mode = (cover.get('spine_text', 'auto')|string)|lower %}
+        <div class="form-row">
+          <label for="spine_text">Spine text</label>
+          <select id="spine_text" name="spine_text">
+            {% for value in ['auto', 'true', 'false'] %}<option value="{{ value }}" {{ 'selected' if spine_mode == value }}>{{ value }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row"><label for="front_image">Front image path</label><input id="front_image" name="front_image" value="{{ cover.get('front_image', '') }}" placeholder="assets/cover-front.png"></div>
+      <div class="form-row"><label for="front_image_file">Or upload an image</label><input id="front_image_file" name="front_image_file" type="file" accept="image/*"></div>
+      <p class="hint">Colors may be left blank to use the profile palette. Images land in <code>assets/</code>.</p>
+    </section>
+    <div class="form-actions sticky"><button class="btn btn-primary">Save cover</button></div>
+  </form>
+
+  <aside class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Preview</h2></div>
+      <div class="cover-preview">
+        <img src="{{ url_for('thumb', slug=entry.slug) }}" alt=""
+             onerror="this.style.display='none';this.parentElement.classList.add('no-thumb')">
+        <div class="thumb-fallback"><span>{{ entry.title[:2]|upper }}</span></div>
+      </div>
+      <div class="stack-tight">
+        <a class="btn btn-small" href="{{ url_for('download', slug=entry.slug, kind='cover', inline=1) }}" target="_blank">Open cover PDF</a>
+        <a class="btn btn-small btn-quiet" href="{{ url_for('download', slug=entry.slug, kind='proof', inline=1) }}" target="_blank">Guides proof</a>
+      </div>
+      <p class="hint">The preview updates after the next build. The proof shows trim, safe area and spine.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Danger zone</h2></div>
+      <form method="post" action="{{ url_for('delete_book', slug=entry.slug) }}"
+            data-confirm="Delete “{{ entry.title }}” and everything in it? This cannot be undone.">
+        <button class="btn btn-danger">Delete this book</button>
+      </form>
+    </section>
+  </aside>
+</div>
+
+{% elif tab == 'assets' %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>Images</h2>
+    <span class="muted">PNG, JPG, GIF, SVG or WebP · 30 MB each</span>
+  </div>
+  <form method="post" action="{{ url_for('upload_assets', slug=entry.slug) }}" enctype="multipart/form-data" class="upload-row">
+    <input type="file" name="files" multiple accept="image/*">
+    <button class="btn btn-primary btn-small">Upload</button>
+  </form>
+
+  {% if assets %}
+  <div class="asset-grid">
+    {% for asset in assets %}
+    <figure class="asset">
+      <img src="{{ url_for('asset', slug=entry.slug, name=asset.name) }}" alt="{{ asset.name }}" loading="lazy">
+      <figcaption>
+        <span class="asset-name mono">{{ asset.name }}</span>
+        <span class="muted">{{ asset.size|filesize }}</span>
+        <code class="snippet" data-copy="![{{ asset.name }}](assets/{{ asset.name }})">![…](assets/{{ asset.name }})</code>
+        <div class="asset-actions">
+          <button type="button" class="btn btn-small btn-quiet" data-copy="![{{ asset.name }}](assets/{{ asset.name }})">Copy Markdown</button>
+          <form method="post" action="{{ url_for('delete_asset', slug=entry.slug) }}"
+                data-confirm="Delete {{ asset.name }}?">
+            <input type="hidden" name="name" value="{{ asset.name }}">
+            <button class="btn btn-small btn-danger">Delete</button>
+          </form>
+        </div>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-inline">No images yet.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endif %}
+{% endblock %}

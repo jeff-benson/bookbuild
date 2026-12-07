@@ -1,0 +1,81 @@
+schema: 1
+profile: poetry
+
+title: Small Machines
+subtitle: Poems
+author: Jeff
+language: en
+year: 2026
+edition: First Edition
+publisher: ""
+isbn: ""
+
+description_html: |
+  <p><b>Small Machines</b> is a collection of poems about the devices that keep a life running: kettles, radios, answering machines, windows, and the people who listen to them. The poems move from rooms to signals to weather, following the quiet machinery of attention through a year that keeps changing its mind.</p>
+  <p>Written in plain, crafted language, these are poems for readers who like their images exact and their endings earned. They are short enough to read in a waiting room and dense enough to return to.</p>
+
+description_text: |
+  Small Machines is a collection of poems about the devices that keep a life running: kettles, radios, answering machines, windows, and the people who listen to them. The poems move from rooms to signals to weather, following the quiet machinery of attention through a year that keeps changing its mind.
+
+  Written in plain, crafted language, these are poems for readers who like their images exact and their endings earned. They are short enough to read in a waiting room and dense enough to return to.
+
+keywords:
+  - poetry collection
+  - contemporary poetry
+  - poems about home
+  - literary poetry
+  - short poems
+  - poetry about memory
+  - modern verse
+
+categories:
+  - Literature & Fiction > Poetry > American
+  - Literature & Fiction > Poetry > Themes & Styles
+  - Literature & Fiction > Literary Fiction
+
+trim: 5.5x8.5
+paper: bw-cream
+chapter_start: page
+numbered_chapters: false
+toc_depth: 1
+
+typography:
+  body_font: Iowan Old Style
+  heading_font: Iowan Old Style
+  body_size: 11
+  line_height: 1.7
+  align: left
+  hyphenate: false
+  margins_in:
+    top: 1.0
+    bottom: 1.0
+    outside: 0.8
+  running_heads: false
+  folio: center
+
+frontmatter:
+  dedication: "For M., who keeps the machines running."
+  epigraph: "A machine is a small argument about the future."
+  epigraph_source: "— a notebook, undated"
+
+backmatter:
+  about_author: |
+    Jeff writes poems and technical books from the same desk, which explains both the imagery and the footnotes. Small Machines is his first collection.
+
+cover:
+  tagline: "Kettles, radios, windows, and the people who listen."
+  back_blurb: |
+    Small Machines is a collection of poems about the devices that keep a life running: kettles, radios, answering machines, windows, and the people who listen to them.
+
+    The poems move from rooms to signals to weather, following the quiet machinery of attention through a year that keeps changing its mind.
+  author_bio: "Jeff writes poems and technical books from the same desk. Small Machines is his first collection."
+  pattern: rings
+  spine_text: auto
+
+print:
+  price_usd: 14.99
+  finish: matte
+
+ebook:
+  price_usd: 6.99
+  drm: false

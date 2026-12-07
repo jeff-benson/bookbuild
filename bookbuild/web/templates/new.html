@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}New book · bookbuild{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>New book</h1>
+    <p class="lede">The profile sets the starting trim size, paper and page design. Every value stays editable.</p>
+  </div>
+  <a class="btn" href="{{ url_for('index') }}">Cancel</a>
+</section>
+
+<form method="post" class="panel form">
+  <div class="form-row">
+    <label for="title">Title</label>
+    <input id="title" name="title" required autofocus placeholder="Reading the Wire">
+  </div>
+  <div class="form-row">
+    <label for="author">Author</label>
+    <input id="author" name="author" placeholder="Your name">
+  </div>
+  <div class="form-row">
+    <label for="profile">Profile</label>
+    <select id="profile" name="profile">
+      <option value="tech">Technical manual — 7 × 10, numbered chapters, code</option>
+      <option value="poetry">Poetry — 5.5 × 8.5 cream, verse line breaks</option>
+      <option value="plain">Plain — 6 × 9, no extras</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="trim">Trim size</label>
+    <select id="trim" name="trim">
+      <option value="">Use the profile default</option>
+      {% for key, size in trim_options %}
+      <option value="{{ key }}">{{ size[0] }} × {{ size[1] }} in</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if example_profiles %}
+  <div class="form-row checkbox-row">
+    <label class="check">
+      <input type="checkbox" name="from_example" value="1">
+      <span>Start from the example book for this profile</span>
+    </label>
+    <p class="hint">Copies the sample text and cover settings so you can see a finished book immediately.</p>
+  </div>
+  {% endif %}
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Create book</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+/* Tech manual profile: denser pages, clearer structure, help for wide code. */
+
+.chapters h1 {
+  font-size: 26pt;
+  margin: 0 0 1.4em;
+}
+
+.chapters h2 {
+  margin-top: 2.1em;
+  padding-bottom: 0.25em;
+  border-bottom: 0.7pt solid #e0e0e0;
+}
+
+.chapters h3 { margin-top: 1.7em; }
+
+/* A lead paragraph right after a heading reads better slightly larger. */
+.chapters h1 + p {
+  font-size: 1.05em;
+  color: #2b2b2b;
+}
+
+/* Longer code listings may break across pages; keep short ones together. */
+pre { orphans: 2; widows: 2; font-size: 8pt; }
+
+/* Command transcripts stay on the light theme so every token is readable. */
+
+/* Tables of options, flags and APIs: tighter and left aligned. */
+table code { background: none; padding: 0; font-size: 0.95em; }
