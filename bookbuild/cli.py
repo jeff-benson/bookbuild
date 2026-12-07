@@ -8,12 +8,36 @@ import sys
 from pathlib import Path
 
 from .config import PROFILE_PRESETS, load_book, scaffold
-from .cover import render_ebook_cover, render_print_cover
-from .epub import build_epub
-from .listing import write_listing
-from .pipeline import build_all
-from .preflight import FAIL, run_preflight, write_report
-from .render import render_interior
+
+
+def _missing_pango() -> None:
+    print(
+        "WeasyPrint needs the Pango/GLib system libraries, which pip cannot "
+        "install.\n"
+        "\n"
+        "  macOS:          brew install pango\n"
+        "  Debian/Ubuntu:  sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
+        "libcairo2\n"
+        "  Fedora:         sudo dnf install pango cairo\n"
+        "\n"
+        "Then run the command again.",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+
+try:
+    from .cover import render_ebook_cover, render_print_cover
+    from .epub import build_epub
+    from .listing import write_listing
+    from .pipeline import build_all
+    from .preflight import FAIL, run_preflight, write_report
+    from .render import render_interior
+except OSError as exc:
+    message = str(exc).lower()
+    if "libgobject" in message or "pango" in message or "cairo" in message:
+        _missing_pango()
+    raise
 
 
 def _say(message: str = "") -> None:

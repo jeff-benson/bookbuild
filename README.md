@@ -45,6 +45,11 @@ The wrapper creates `.venv/` on first use and installs WeasyPrint, PyYAML,
 PyMuPDF, Pillow, Flask, Waitress, and ruamel.yaml into it. Nothing is installed
 globally.
 
+If WeasyPrint reports `cannot load library 'libgobject-2.0-0'`, the Python
+package is installed but the Pango/GLib system libraries are not. Run
+`brew install pango` on macOS (or the package listed above on Linux) and retry;
+`pip` cannot install these libraries.
+
 ---
 
 ## Quick start
