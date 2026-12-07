@@ -6,6 +6,7 @@ import html
 import subprocess
 from pathlib import Path
 
+from .fonts import font_css, size_css
 from .markdown import (
     BASE_EXTENSIONS,
     POETRY_EXTENSIONS,
@@ -64,6 +65,8 @@ def build_epub(book, cover_jpg: Path) -> Path:
     out = book.build_dir
     out.mkdir(parents=True, exist_ok=True)
     epub_path = out / f"{book.slug}-kindle.epub"
+    extra_css = out / ".epub-fonts.css"
+    extra_css.write_text(font_css(book) + "\n" + size_css(), encoding="utf-8")
     fmt = POETRY_EXTENSIONS if book.profile == "poetry" else BASE_EXTENSIONS
     cmd = [
         PANDOC,
@@ -78,6 +81,7 @@ def build_epub(book, cover_jpg: Path) -> Path:
         "--epub-title-page=false",
         f"--epub-cover-image={cover_jpg}",
         f"--css={EPUB_CSS}",
+        f"--css={extra_css}",
         "--metadata",
         f"title={book.title}",
         "--metadata",
@@ -99,6 +103,7 @@ def build_epub(book, cover_jpg: Path) -> Path:
         proc = subprocess.run(cmd, text=True, capture_output=True, cwd=str(book.root))
     finally:
         src.unlink(missing_ok=True)
+        extra_css.unlink(missing_ok=True)
     if proc.returncode != 0:
         raise RuntimeError(f"pandoc EPUB build failed:\n{proc.stderr.strip()}")
     return epub_path

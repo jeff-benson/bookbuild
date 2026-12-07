@@ -35,9 +35,9 @@ DEFAULTS: dict[str, Any] = {
     "chapter_label": "",  # e.g. "Chapter" -> auto numbering
     "numbered_chapters": False,
     "typography": {
-        "body_font": "Iowan Old Style",
-        "heading_font": "Avenir Next",
-        "mono_font": "SF Mono",
+        "body_font": "Arial",
+        "heading_font": "Arial",
+        "mono_font": "Courier New",
         "body_size": 10.5,
         "line_height": 1.5,
         "align": "justify",  # justify | left
@@ -45,6 +45,7 @@ DEFAULTS: dict[str, Any] = {
         "margins_in": {"top": 0.8, "bottom": 0.8, "outside": 0.7},
         "running_heads": True,
         "folio": "center",  # center | outer | none
+        "inline_fonts": [],  # extra families offered in the editor font menu
     },
     "frontmatter": {
         "dedication": "",
@@ -109,8 +110,6 @@ PROFILE_PRESETS: dict[str, dict[str, Any]] = {
         "toc_depth": 1,
         "numbered_chapters": False,
         "typography": {
-            "body_font": "Iowan Old Style",
-            "heading_font": "Iowan Old Style",
             "body_size": 11,
             "line_height": 1.7,
             "align": "left",

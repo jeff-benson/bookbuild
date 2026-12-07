@@ -23,6 +23,7 @@ from flask import (
 )
 
 from .. import __version__, kdp
+from ..fonts import SIZE_STEPS, font_choice_groups, font_css, font_options, inline_font_names, size_css
 from ..markdown import _protect_verse_indent, highlighting_css, run_pandoc
 from ..pipeline import build_all
 from .jobs import JobQueue
@@ -175,6 +176,15 @@ def create_app(data_dir: Path | None = None, password: str | None = None) -> Fla
             "folios": ["center", "outer", "none"],
             "layouts": ["justify", "left"],
             "patterns": ["auto", "grid", "rings", "none"],
+            "font_choice_groups": font_choice_groups(book) if book else [],
+            "editor_font_css": (
+                font_css(book, prefix="cm-") + "\n" + size_css(prefix="cm-")
+                if book
+                else ""
+            ),
+            "size_steps": SIZE_STEPS,
+            "font_options": font_options(book),
+            "inline_fonts": inline_font_names(book) if book else [],
         }
         context.update(extra)
         return context
@@ -352,9 +362,12 @@ def create_app(data_dir: Path | None = None, password: str | None = None) -> Fla
                 "categories": [line.strip() for line in form.get("categories", "").splitlines() if line.strip()],
                 "print.price_usd": _float(form.get("print_price"), 0),
                 "ebook.price_usd": _float(form.get("ebook_price"), 0),
-                "typography.body_font": form.get("body_font", "").strip(),
-                "typography.heading_font": form.get("heading_font", "").strip(),
-                "typography.mono_font": form.get("mono_font", "").strip(),
+                "typography.body_font": form.get("body_font", "").strip() or "Arial",
+                "typography.heading_font": form.get("heading_font", "").strip() or "Arial",
+                "typography.mono_font": form.get("mono_font", "").strip() or "Courier New",
+                "typography.inline_fonts": [
+                    name.strip() for name in form.getlist("inline_fonts") if name.strip()
+                ],
                 "typography.body_size": _float(form.get("body_size"), 10.5),
                 "typography.line_height": _float(form.get("line_height"), 1.5),
                 "typography.align": form.get("align", "justify"),
@@ -527,6 +540,9 @@ def preview_document(book, fragment: str) -> str:
         if book.profile == "poetry"
         else ""
     )
+    body_font = _font_name(book.get("typography.body_font"), "Arial")
+    heading_font = _font_name(book.get("typography.heading_font"), "Arial")
+    mono_font = _font_name(book.get("typography.mono_font"), "Courier New")
     base = url_for("book", slug=book.root.name) + "/"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -534,17 +550,20 @@ def preview_document(book, fragment: str) -> str:
 <style>
   body {{
     max-width: 46rem; margin: 48px auto; padding: 0 28px;
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-family: "{body_font}", "Helvetica Neue", Arial, sans-serif;
     font-size: 17px; line-height: 1.6; color: #1d2426; background: #fffdf8;
   }}
-  h1, h2, h3 {{ font-family: "Avenir Next", "Helvetica Neue", sans-serif; line-height: 1.2; }}
+  h1, h2, h3 {{ font-family: "{heading_font}", "Helvetica Neue", Arial, sans-serif; line-height: 1.2; }}
   h1 {{ font-size: 2em; margin: 0 0 1em; }}
   h2 {{ font-size: 1.35em; margin: 1.8em 0 .5em; }}
   h3 {{ font-size: 1.1em; margin: 1.4em 0 .4em; }}
   p {{ margin: 0 0 .75em; }}
+  u {{ text-decoration: underline; }}
+  .center, .center p, .center h1, .center h2, .center h3, .center blockquote {{ text-align: center; }}
+  .right, .right p, .right h1, .right h2, .right h3, .right blockquote {{ text-align: right; }}
   {verse}
   blockquote {{ margin: 1.2em 0; padding-left: 1em; border-left: 2px solid #ccc; color: #444; font-style: italic; }}
-  code, pre {{ font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .86em; }}
+  code, pre {{ font-family: "{mono_font}", "Courier New", Courier, monospace; font-size: .86em; }}
   code {{ background: #f1eee6; padding: 1px 4px; border-radius: 3px; }}
   pre {{ background: #f6f5ef; border-left: 3px solid #c9a227; padding: 12px 14px; overflow: auto; white-space: pre-wrap; }}
   pre code {{ background: none; padding: 0; }}
@@ -563,9 +582,16 @@ def preview_document(book, fragment: str) -> str:
   .tip::before {{ content: "Tip"; color: #2e7d5b; }}
   .warning::before {{ content: "Warning"; color: #a1442a; }}
   .example::before {{ content: "Example"; color: #6a5b8a; }}
+  {font_css(book)}
+  {size_css()}
   {highlight}
 </style></head>
 <body class="chapters">{fragment}</body></html>"""
+
+
+def _font_name(value: str | None, default: str) -> str:
+    name = str(value or default).replace("\\", "").replace('"', "").strip()
+    return name or default
 
 
 def _float(value: str | None, default: float) -> float:

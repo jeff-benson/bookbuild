@@ -104,6 +104,10 @@ in filename order, so number them: `01-...md`, `02-...md`.
 | `---` front matter with `part: "II. Signals"` | A part divider page before that file |
 | `> quote` | A block quote |
 | `::: note` … `:::` | A labelled callout (`note`, `tip`, `warning`, `example`) |
+| `::: center` … `:::` | A centred block (`center`, `right`) |
+| `[text]{.underline}` | Underlined text |
+| `[text]{.font-georgia}` | That phrase in a configured extra font |
+| `[text]{.size-140}` | Larger or smaller text (80–200%) |
 
 Per-file front matter is how you group chapters into parts:
 
@@ -185,6 +189,7 @@ Only a handful of fields usually need editing. Defaults come from the profile.
 | `description_text` | Plain-text fallback; generated from the HTML if omitted |
 | `keywords`, `categories` | Copied into `listing.txt` |
 | `typography.body_font`, `heading_font`, `mono_font` | Any installed font family |
+| `typography.inline_fonts` | Optional pinned families, shown first in the editor’s font menu |
 | `typography.body_size`, `line_height`, `align`, `hyphenate` | Type settings |
 | `typography.margins_in` | `top`, `bottom`, `outside` (inside gutter is calculated) |
 | `typography.running_heads`, `folio` | Headers and page numbers (`center`, `outer`, `none`) |
@@ -336,9 +341,14 @@ Order a printed proof before publishing. Colours and paper differ from screens.
   Shorten the heading or use a shorter TOC label.
 - **Part dividers are not in the EPUB navigation.** They render as a styled page
   in the eBook, but the Kindle TOC lists chapters only.
-- **Fonts are macOS defaults** (Iowan Old Style, Avenir Next, SF Mono). On Linux,
-  set `typography.body_font`, `heading_font`, and `mono_font` to installed
-  families.
+- **Fonts default to Arial** for body and headings, and **Courier New** for code
+  and monospace. Change `typography.body_font`, `heading_font`, and `mono_font`
+  in Settings or `book.yaml`; any installed family works.
+- **Per-word fonts are Pandoc spans** (`[text]{.font-georgia}`). A short
+  **safe-font** list (Arial, Georgia, Times New Roman, …) is always at the top
+  of the menu, followed by every installed family. Print embeds the font; an
+  EPUB reader may substitute one it does not have. Pin a family in
+  `typography.inline_fonts` if you build on a machine that lacks it.
 - **Page count changes the cover.** Always rebuild the cover after a text change;
   `./bookbuild.sh build` does both.
 - **KDP's rules change.** The numbers here are current at the time of writing.
@@ -402,8 +412,8 @@ Each example is a working book. Copy one and replace the text.
   [esbuild](https://esbuild.github.io). Its interaction is inspired by
   **Obsidian's Live Preview**: the Markdown source stays canonical; styling and
   hidden syntax markers are decorations, not a separate rich-text document.
-- **Fonts** are not bundled. The defaults are macOS system families (Iowan Old
-  Style, Avenir Next, SF Mono); set different families in `book.yaml` elsewhere.
+- **Fonts** are not bundled. The defaults are Arial for text and Courier New for
+  monospace; set different families in `book.yaml` elsewhere.
 
 Rebuild the editor after changing `web-src/src/editor.js`:
 

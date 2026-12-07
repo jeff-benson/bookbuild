@@ -39,7 +39,56 @@ its own file boundary, but a part can contain many chapters.
 
 ```markdown
 **bold**  *italic*  `code`  ~~struck~~  H~2~O  10^6^
+[underlined]{.underline}
 ```
+
+## Alignment
+
+Markdown has no alignment syntax, so alignment is a fenced div. Leave a blank
+line before the opening fence:
+
+```markdown
+::: center
+A centred block. Paragraphs, headings and lists inside inherit the alignment.
+:::
+```
+
+Use `::: right` for right-aligned blocks. `::: left` is the default; the editor's
+Left button removes an alignment wrapper. Alignment is honoured in print and
+EPUB, and shown in the editor's live preview.
+
+## Fonts
+
+The book's body, heading and mono families are chosen in Settings → Typography
+(or `book.yaml`). To put a different font on a word or phrase, select it in the
+Content editor's **Font** menu. The source stays a Pandoc span:
+
+```markdown
+A [Georgia phrase]{.font-georgia} inside a normal paragraph.
+A [monospaced word]{.font-mono} and an [underlined mix]{.font-palatino .underline}.
+```
+
+The class is generated from the family name: `Georgia` → `.font-georgia`,
+`Times New Roman` → `.font-times-new-roman`. The menu starts with a short list of widely
+available **safe fonts** (Arial, Georgia, Times New Roman, …), then the three
+book roles, pinned favourites, and every family installed on the machine. Safe
+fonts are always offered, even when the build machine does not have them.
+
+Spans work in print and EPUB. Print embeds the font; an EPUB reader may
+substitute a family it does not have.
+
+## Text size
+
+Select a word or phrase and use **A− / A+** in the Content editor (or the
+**Size** menu) to step it through 80, 90, 110, 120, 140, 160 and 200 percent.
+100% is the default and removes the size. The source is a span:
+
+```markdown
+A [larger phrase]{.size-140} and a [smaller one]{.size-90}.
+```
+
+Sizes are relative to the surrounding paragraph. The **A− / A+** in the file bar
+changes only the editor's own zoom, not the book.
 
 ## Lists
 
@@ -182,7 +231,7 @@ backmatter:
     Two paragraphs about you.
   also_by:
     - "Another Book (2024)"
-  colophon: "Set in Iowan Old Style. Built from Markdown."
+  colophon: "Set in Arial. Built from Markdown."
 ```
 
 ## Things that need a rebuild

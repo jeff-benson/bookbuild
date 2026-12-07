@@ -40,8 +40,6 @@ numbered_chapters: false
 toc_depth: 1
 
 typography:
-  body_font: Iowan Old Style
-  heading_font: Iowan Old Style
   body_size: 11
   line_height: 1.7
   align: left

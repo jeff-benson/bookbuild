@@ -1,7 +1,7 @@
 /* EPUB stylesheet: reflowable, reader-controlled fonts. */
 
 body {
-  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-family: "Arial", "Helvetica Neue", Helvetica, sans-serif;
   line-height: 1.55;
   margin: 0 4%;
   text-align: justify;
@@ -9,7 +9,7 @@ body {
 }
 
 h1, h2, h3, h4 {
-  font-family: "Avenir Next", "Helvetica Neue", Helvetica, sans-serif;
+  font-family: "Arial", "Helvetica Neue", Helvetica, sans-serif;
   line-height: 1.2;
   text-align: left;
 }
@@ -19,6 +19,14 @@ h2 { font-size: 1.3em; margin: 1.6em 0 0.5em; }
 h3 { font-size: 1.08em; margin: 1.3em 0 0.4em; }
 
 p { margin: 0 0 0.7em; }
+
+u, .underline { text-decoration: underline; }
+
+/* Alignment blocks written as ::: center / ::: right fenced divs. */
+.center, .center p, .center li, .center h1, .center h2, .center h3,
+.center h4, .center blockquote, .center figcaption { text-align: center; }
+.right, .right p, .right li, .right h1, .right h2, .right h3,
+.right h4, .right blockquote, .right figcaption { text-align: right; }
 
 section.unnumbered > h1:first-child {
   text-align: center;
@@ -48,7 +56,7 @@ section.unnumbered > h1:first-child {
 
 .part-number { font-size: 2.4em; color: #b08d3f; line-height: 1; }
 .part-title {
-  font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+  font-family: "Arial", "Helvetica Neue", sans-serif;
   font-size: 1.3em;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -63,7 +71,7 @@ blockquote {
 }
 
 pre {
-  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 0.78em;
   line-height: 1.45;
   background: #f6f7f8;
@@ -76,7 +84,7 @@ pre {
 }
 
 code {
-  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 0.9em;
   background: #f2f3f4;
 }

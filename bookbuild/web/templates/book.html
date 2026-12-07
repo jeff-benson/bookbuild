@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ entry.title }} · bookbuild{% endblock %}
 
+{% block head %}
+<style>{{ editor_font_css|safe }}</style>
+{% endblock %}
+
 {% block content %}
 <section class="book-head">
   <div class="book-cover">
@@ -171,6 +175,13 @@
       <div class="editor-bar">
         <input class="rename-input" name="new_name" value="{{ current_file }}" aria-label="File name">
         <span class="muted" id="char-count">{{ current_text|length }} chars</span>
+        <div class="view-size" id="view-size" role="group" aria-label="Editor view size">
+          <span class="view-label">View</span>
+          <button class="view-btn" type="button" data-view="smaller"
+                  title="Smaller editor text" aria-label="Smaller editor text">A−</button>
+          <button class="view-btn" type="button" data-view="larger"
+                  title="Larger editor text" aria-label="Larger editor text">A+</button>
+        </div>
         <div class="mode-toggle" role="group" aria-label="Editor view">
           <button class="mode-btn is-active" type="button" data-editor-mode="live">Preview</button>
           <button class="mode-btn" type="button" data-editor-mode="source">Markdown</button>
@@ -178,6 +189,73 @@
         <button class="btn btn-primary btn-small" type="submit">Save</button>
         <button class="btn btn-small" type="button" id="preview-btn"
                 data-url="{{ url_for('preview_content', slug=entry.slug) }}">Rendered</button>
+      </div>
+      <div class="format-bar" id="format-bar" role="toolbar" aria-label="Formatting">
+        <div class="fmt-group" aria-label="Font">
+          <select class="font-select" id="font-select" aria-label="Font for the selection"
+                  title="Apply a font to the selected text">
+            <option value="">Font…</option>
+            {% for group, choices in font_choice_groups %}
+            <optgroup label="{{ group }}">
+              {% for choice in choices %}
+              <option value="{{ choice.key }}">{{ choice.label }}</option>
+              {% endfor %}
+            </optgroup>
+            {% endfor %}
+            <option value="__clear">Remove font</option>
+          </select>
+          <a class="font-manage" href="{{ url_for('book', slug=entry.slug, tab='meta') }}#typography"
+             target="_blank" rel="noopener"
+             title="Open font settings (new tab)" aria-label="Open font settings">+</a>
+        </div>
+        <div class="fmt-group" aria-label="Text size" id="size-tools"
+             data-sizes="{{ size_steps|join(',') }}">
+          <button type="button" class="fmt-btn" data-cmd="size-smaller"
+                  title="Smaller selected text" aria-label="Smaller selected text">A−</button>
+          <button type="button" class="fmt-btn" data-cmd="size-larger"
+                  title="Larger selected text" aria-label="Larger selected text">A+</button>
+          <select class="size-select" id="size-select" aria-label="Text size for the selection"
+                  title="Set the size of the selected text">
+            <option value="">Size…</option>
+            {% for step in size_steps if step != 100 %}
+            <option value="size-{{ step }}">{{ step }}%</option>
+            {% endfor %}
+            <option value="__clear">Default size</option>
+          </select>
+        </div>
+        <div class="fmt-group" aria-label="Inline text">
+          <button type="button" class="fmt-btn fmt-bold" data-cmd="bold" title="Bold (Cmd/Ctrl-B)" aria-label="Bold">B</button>
+          <button type="button" class="fmt-btn fmt-italic" data-cmd="italic" title="Italic (Cmd/Ctrl-I)" aria-label="Italic">I</button>
+          <button type="button" class="fmt-btn fmt-underline" data-cmd="underline" title="Underline" aria-label="Underline">U</button>
+          <button type="button" class="fmt-btn fmt-strike" data-cmd="strike" title="Strikethrough (Shift-Cmd/Ctrl-X)" aria-label="Strikethrough">S</button>
+          <button type="button" class="fmt-btn fmt-code" data-cmd="code" title="Inline code" aria-label="Inline code">&lt;/&gt;</button>
+        </div>
+        <div class="fmt-group" aria-label="Text style">
+          <button type="button" class="fmt-btn" data-cmd="h1" title="Heading 1" aria-label="Heading 1">H1</button>
+          <button type="button" class="fmt-btn" data-cmd="h2" title="Heading 2" aria-label="Heading 2">H2</button>
+          <button type="button" class="fmt-btn" data-cmd="h3" title="Heading 3" aria-label="Heading 3">H3</button>
+          <button type="button" class="fmt-btn" data-cmd="paragraph" title="Normal paragraph" aria-label="Normal paragraph">P</button>
+        </div>
+        <div class="fmt-group" aria-label="Blocks and lists">
+          <button type="button" class="fmt-btn" data-cmd="quote" title="Block quote" aria-label="Block quote">❝</button>
+          <button type="button" class="fmt-btn" data-cmd="ul" title="Bulleted list" aria-label="Bulleted list">•</button>
+          <button type="button" class="fmt-btn" data-cmd="ol" title="Numbered list" aria-label="Numbered list">1.</button>
+          <button type="button" class="fmt-btn" data-cmd="task" title="Task list" aria-label="Task list">☐</button>
+        </div>
+        <div class="fmt-group" aria-label="Insert">
+          <button type="button" class="fmt-btn" data-cmd="link" title="Link (Cmd/Ctrl-K)" aria-label="Link">Link</button>
+          <button type="button" class="fmt-btn" data-cmd="image" title="Image" aria-label="Image">Image</button>
+          <button type="button" class="fmt-btn" data-cmd="hr" title="Horizontal rule" aria-label="Horizontal rule">—</button>
+        </div>
+        <div class="fmt-group" aria-label="Alignment">
+          <button type="button" class="fmt-btn" data-cmd="align-left" title="Align left (removes alignment)" aria-label="Align left">Left</button>
+          <button type="button" class="fmt-btn" data-cmd="align-center" title="Center this block" aria-label="Align center">Center</button>
+          <button type="button" class="fmt-btn" data-cmd="align-right" title="Align this block right" aria-label="Align right">Right</button>
+        </div>
+        <div class="fmt-group" aria-label="Indent">
+          <button type="button" class="fmt-btn" data-cmd="outdent" title="Outdent (Shift-Tab)" aria-label="Outdent">⇤</button>
+          <button type="button" class="fmt-btn" data-cmd="indent" title="Indent (Tab)" aria-label="Indent">⇥</button>
+        </div>
       </div>
       <div class="editor-shell" id="editor-shell"
            data-image-base="{{ url_for('book', slug=entry.slug) }}/">
@@ -292,14 +370,46 @@
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="typography">
     <div class="panel-head"><h2>Typography</h2></div>
     <div class="form-grid">
-      <div class="form-row"><label for="body_font">Body font</label><input id="body_font" name="body_font" value="{{ typo.get('body_font', '') }}"></div>
-      <div class="form-row"><label for="heading_font">Heading font</label><input id="heading_font" name="heading_font" value="{{ typo.get('heading_font', '') }}"></div>
-      <div class="form-row"><label for="mono_font">Mono font</label><input id="mono_font" name="mono_font" value="{{ typo.get('mono_font', '') }}"></div>
+      <div class="form-row">
+        <label for="body_font">Body font</label>
+        <select id="body_font" name="body_font">
+          {% for family in font_options %}
+          <option value="{{ family }}" {{ 'selected' if typo.get('body_font') == family }}>{{ family }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="heading_font">Heading font</label>
+        <select id="heading_font" name="heading_font">
+          {% for family in font_options %}
+          <option value="{{ family }}" {{ 'selected' if typo.get('heading_font') == family }}>{{ family }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="mono_font">Mono font</label>
+        <select id="mono_font" name="mono_font">
+          {% for family in font_options %}
+          <option value="{{ family }}" {{ 'selected' if typo.get('mono_font') == family }}>{{ family }}</option>
+          {% endfor %}
+        </select>
+      </div>
       <div class="form-row"><label for="body_size">Body size (pt)</label><input id="body_size" name="body_size" type="number" step="0.1" value="{{ typo.get('body_size', 10.5) }}"></div>
       <div class="form-row"><label for="line_height">Line height</label><input id="line_height" name="line_height" type="number" step="0.05" value="{{ typo.get('line_height', 1.5) }}"></div>
+      <div class="form-row span-2">
+        <label for="inline_fonts">Pinned fonts (optional)</label>
+        <input type="search" class="font-filter" data-filter="inline_fonts"
+               placeholder="Filter fonts…" aria-label="Filter the font list" autocomplete="off">
+        <select id="inline_fonts" name="inline_fonts" multiple size="9">
+          {% for family in font_options %}
+          <option value="{{ family }}" {{ 'selected' if family in inline_fonts }}>{{ family }}</option>
+          {% endfor %}
+        </select>
+        <p class="hint">Every installed family already appears in the Content editor’s font menu. Pin a few here to show them first; a pinned family also keeps working when you build on a machine that does not have it installed.</p>
+      </div>
       <div class="form-row">
         <label for="align">Alignment</label>
         <select id="align" name="align">

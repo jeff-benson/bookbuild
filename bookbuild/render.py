@@ -11,6 +11,7 @@ import pymupdf
 from weasyprint import HTML
 
 from . import kdp
+from .fonts import font_css, size_css
 from .markdown import (
     Heading,
     assemble_markdown,
@@ -87,9 +88,9 @@ def _css_str(value: str) -> str:
 def base_css(book, geom: Geometry) -> str:
     typo = book.get("typography", {})
     tokens = {
-        "body_font": typo.get("body_font", "Iowan Old Style"),
-        "heading_font": typo.get("heading_font", "Avenir Next"),
-        "mono_font": typo.get("mono_font", "SF Mono"),
+        "body_font": typo.get("body_font", "Arial"),
+        "heading_font": typo.get("heading_font", "Arial"),
+        "mono_font": typo.get("mono_font", "Courier New"),
         "body_size": str(typo.get("body_size", 10.5)),
         "line_height": str(typo.get("line_height", 1.5)),
         "align": str(typo.get("align", "justify")),
@@ -114,6 +115,7 @@ def base_css(book, geom: Geometry) -> str:
             extra = extra.replace("{{" + key + "}}", value)
         css += "\n" + extra
     css += "\n" + geometry_css(book, geom)
+    css += "\n/* per-word font and size spans */\n" + font_css(book) + "\n" + size_css()
     if book.profile != "poetry":
         css += "\n" + highlighting_css()
     return css
@@ -126,7 +128,7 @@ def geometry_css(book, geom: Geometry) -> str:
         start = "page"
     folio = book.get("typography.folio", "center")
     heads = bool(book.get("typography.running_heads", True))
-    head_font = str(book.get("typography.heading_font", "Avenir Next")).replace('"', "")
+    head_font = str(book.get("typography.heading_font", "Arial")).replace('"', "")
     title_css = _css_str(book.title)
 
     parts = [

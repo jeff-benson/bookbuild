@@ -50,6 +50,12 @@
 
 .chapters blockquote p { text-align: left; }
 
+/* Dedicated alignment blocks override the verse default. */
+.chapters .center, .chapters .center p,
+.chapters .center h1, .chapters .center h2, .chapters .center h3 { text-align: center; }
+.chapters .right, .chapters .right p,
+.chapters .right h1, .chapters .right h2, .chapters .right h3 { text-align: right; }
+
 /* Section breaks inside a poem collection. */
 .chapters hr {
   width: 1.2in;

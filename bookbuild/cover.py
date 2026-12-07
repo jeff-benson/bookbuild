@@ -153,7 +153,7 @@ body {{ width:{width:g}in; height:{height:g}in; }}
   position: absolute; left:0; top:0; width:{width:g}in; height:{height:g}in;
   background: linear-gradient(160deg, {pal['bg']} 0%, {pal['bg2']} 100%);
   color: {pal['ink']};
-  font-family: "{book.get('typography.body_font', 'Iowan Old Style')}", Georgia, serif;
+  font-family: "{book.get('typography.body_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 }}
 .page::before {{
@@ -170,12 +170,12 @@ body {{ width:{width:g}in; height:{height:g}in; }}
   position:absolute; left:9%; right:9%; top:24%;
 }}
 .fc-kicker {{
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size: 8pt; letter-spacing: 0.24em; text-transform: uppercase;
   color: {pal['accent']}; margin-bottom: 1.6em;
 }}
 .fc-title {{
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size: 42pt; font-weight: 600; line-height: 1.1;
   hyphens: none; text-wrap: balance;
 }}
@@ -188,7 +188,7 @@ body {{ width:{width:g}in; height:{height:g}in; }}
 .fc-image img {{ max-width: 100%; max-height: 3.1in; }}
 .fc-author {{
   position:absolute; left:9%; right:9%; bottom:9%;
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size: 12.5pt; letter-spacing: 0.16em; text-transform: uppercase;
 }}
 
@@ -205,7 +205,7 @@ body {{ width:{width:g}in; height:{height:g}in; }}
 .back-bio p {{ margin: 0 0 0.6em; }}
 .bb-rule {{ width: 42pt; height: 1.6pt; background: {pal['accent']}; margin-bottom: 0.7em; }}
 .bb-name {{
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size: 9.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: {pal['ink']};
 }}
 .bb-pub {{ font-size: 7.8pt; margin-top: 0.25em; }}
@@ -215,7 +215,7 @@ body {{ width:{width:g}in; height:{height:g}in; }}
   display: flex; align-items: center; justify-content: center;
   gap: 0.55em; white-space: nowrap; overflow: hidden;
   letter-spacing: 0.06em; text-transform: uppercase;
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
 }}
 .spine-text .st-dot {{ color: {pal['accent']}; }}
 
@@ -308,13 +308,13 @@ body {{ width:{w_px}px; height:{h_px}px; }}
 .page {{ position:absolute; left:0; top:0; width:{w_px}px; height:{h_px}px;
   background: linear-gradient(160deg, {pal['bg']} 0%, {pal['bg2']} 100%);
   color:{pal['ink']}; overflow:hidden;
-  font-family: "{book.get('typography.body_font', 'Iowan Old Style')}", Georgia, serif; }}
+  font-family: "{book.get('typography.body_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif; }}
 .page::before {{ content:""; position:absolute; left:0; top:0; width:100%; height:100%; {pattern} }}
 .front-copy {{ position:absolute; left:9%; right:9%; top:23%; }}
-.fc-kicker {{ font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+.fc-kicker {{ font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size:{8 * f:.1f}px; letter-spacing:0.24em; text-transform:uppercase;
   color:{pal['accent']}; margin-bottom:{1.6 * f:.1f}px; }}
-.fc-title {{ font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+.fc-title {{ font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size:{42 * f:.1f}px; font-weight:600; line-height:1.08; hyphens:none; }}
 .fc-subtitle {{ font-size:{14 * f:.1f}px; font-style:italic; color:{pal['muted']};
   margin-top:{0.65 * f:.1f}px; line-height:1.35; }}
@@ -323,7 +323,7 @@ body {{ width:{w_px}px; height:{h_px}px; }}
 .fc-tagline {{ font-size:{11 * f:.1f}px; line-height:1.5; color:{pal['muted']}; max-width:88%; }}
 .fc-image img {{ max-width:100%; }}
 .fc-author {{ position:absolute; left:9%; right:9%; bottom:9%;
-  font-family: "{book.get('typography.heading_font', 'Avenir Next')}", sans-serif;
+  font-family: "{book.get('typography.heading_font', 'Arial')}", "Helvetica Neue", Arial, sans-serif;
   font-size:{12.5 * f:.1f}px; letter-spacing:0.16em; text-transform:uppercase; }}
 </style></head><body><div class="page">{front}</div></body></html>
 """

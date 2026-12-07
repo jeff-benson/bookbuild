@@ -128,6 +128,9 @@ function buildDecorations(view, imageBase) {
 
   // Line-level constructs. Scanning every line is cheap for chapters.
   let fence = false;
+  let align = null;
+  const literalLines = new Set();
+  for (let n = 1; n <= frontMatterEnd; n += 1) literalLines.add(n);
   for (let n = frontMatterEnd + 1; n <= doc.lines; n += 1) {
     const line = doc.line(n);
     const text = line.text;
@@ -135,6 +138,7 @@ function buildDecorations(view, imageBase) {
 
     if (/^\s*(```|~~~)/.test(text)) {
       addLine(line.from, "cm-fence");
+      literalLines.add(n);
       const opening = !fence;
       fence = !fence;
       if (!active) {
@@ -153,8 +157,23 @@ function buildDecorations(view, imageBase) {
     }
     if (fence) {
       addLine(line.from, "cm-code");
+      literalLines.add(n);
       continue;
     }
+
+    // Alignment fences: ::: center / ::: right / ::: left … :::
+    const alignOpen = /^\s*:::\s*(center|right|left)\s*$/.exec(text);
+    if (alignOpen) {
+      align = alignOpen[1];
+      addLine(line.from, "cm-align-fence");
+      continue;
+    }
+    if (align && /^\s*:::\s*$/.test(text)) {
+      align = null;
+      addLine(line.from, "cm-align-fence");
+      continue;
+    }
+    if (align) addLine(line.from, "cm-align-" + align);
 
     const heading = /^(#{1,6})\s+/.exec(text);
     if (heading) {
@@ -187,10 +206,12 @@ function buildDecorations(view, imageBase) {
 
   // Inline constructs from the syntax tree, limited to what is on screen.
   const tree = syntaxTree(state);
+  const inlineCodeRanges = [];
   tree.iterate({
     from: view.viewport.from,
     to: view.viewport.to,
     enter: (node) => {
+      if (node.name === "InlineCode") inlineCodeRanges.push([node.from, node.to]);
       const text = doc.sliceString(node.from, node.to);
       const lineNumber = doc.lineAt(node.from).number;
       const active = cursorLines.has(lineNumber);
@@ -274,6 +295,38 @@ function buildDecorations(view, imageBase) {
     },
   });
 
+  // Bracketed spans: [text]{.font-georgia} and [text]{.underline}.
+  // Lezer treats the bracket part as a shortcut link, so scan for the span
+  // form directly. Skip literal contexts (front matter, code).
+  {
+    const viewportText = doc.sliceString(view.viewport.from, view.viewport.to);
+    const spanRe = /\[([^\[\]\n]+)\]\{([^}\n]+)\}/g;
+    let match;
+    while ((match = spanRe.exec(viewportText)) !== null) {
+      const from = view.viewport.from + match.index;
+      if (literalLines.has(doc.lineAt(from).number)) continue;
+      if (inlineCodeRanges.some(([a, b]) => from >= a && from < b)) continue;
+      const innerFrom = from + 1;
+      const innerTo = innerFrom + match[1].length;
+      const attrs = match[2].split(/\s+/).filter(Boolean);
+      const fontClass = attrs.find((token) => /^\.font-[\w-]+$/.test(token));
+      const sizeClass = attrs.find((token) => /^\.size-\d+$/.test(token));
+      const underline = attrs.includes(".underline");
+      if (!fontClass && !sizeClass && !underline) continue;
+      const active = cursorLines.has(doc.lineAt(from).number);
+      if (active) {
+        addMark(from, innerFrom, "cm-marker");
+        addMark(innerTo, from + match[0].length, "cm-marker");
+      } else {
+        addReplace(from, innerFrom);
+        addReplace(innerTo, from + match[0].length);
+      }
+      if (fontClass) addMark(innerFrom, innerTo, "cm-" + fontClass.slice(1));
+      if (sizeClass) addMark(innerFrom, innerTo, "cm-" + sizeClass.slice(1));
+      if (underline) addMark(innerFrom, innerTo, "cm-underline");
+    }
+  }
+
   return Decoration.set(ranges, true);
 }
 
@@ -301,7 +354,7 @@ const theme = EditorView.theme({
     height: "100%",
   },
   ".cm-scroller": {
-    fontFamily: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+    fontFamily: 'Arial, "Helvetica Neue", sans-serif',
     fontSize: "17px",
     lineHeight: "1.7",
     overflow: "auto",

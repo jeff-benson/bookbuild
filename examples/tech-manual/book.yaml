@@ -67,7 +67,7 @@ backmatter:
     He lives with a patient family, an impatient dog, and a lab rack that is louder than either.
   also_by:
     - "Field Notes on Observability (forthcoming)"
-  colophon: "Set in Iowan Old Style and Avenir Next. Built with bookbuild from Markdown."
+  colophon: "Set in Arial. Built with bookbuild from Markdown."
 
 cover:
   kicker: A FIELD GUIDE

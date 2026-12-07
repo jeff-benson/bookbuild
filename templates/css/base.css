@@ -3,7 +3,7 @@
    WeasyPrint targets: CSS Paged Media, print media. */
 
 html {
-  font-family: "{{body_font}}", "Charter", Georgia, serif;
+  font-family: "{{body_font}}", "Helvetica Neue", Arial, sans-serif;
   font-size: {{body_size}}pt;
   line-height: {{line_height}};
   color: #151515;
@@ -26,6 +26,13 @@ p {
 strong { font-weight: 700; }
 em { font-style: italic; }
 small { font-size: 0.85em; }
+u, .underline { text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* Alignment blocks written as ::: center / ::: right fenced divs. */
+.center, .center p, .center li, .center h1, .center h2, .center h3,
+.center h4, .center blockquote, .center figcaption { text-align: center; }
+.right, .right p, .right li, .right h1, .right h2, .right h3,
+.right h4, .right blockquote, .right figcaption { text-align: right; }
 
 a { color: inherit; text-decoration: none; }
 
@@ -378,7 +385,7 @@ caption {
 
 /* ------------------------------------------------------------------- code */
 code, kbd, samp, pre {
-  font-family: "{{mono_font}}", "Menlo", "Andale Mono", monospace;
+  font-family: "{{mono_font}}", "Courier New", Courier, monospace;
 }
 
 code {

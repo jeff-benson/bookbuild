@@ -47,6 +47,9 @@ Environment variables:
 Books created in the UI are separate from the read-only `examples/` in the repo.
 “Start from the example” copies one into the data directory.
 
+The moon/sun button in the top bar switches between light and dark themes. The
+choice is remembered per browser and defaults to the operating system setting.
+
 ## What the UI does
 
 - **Library** — every book, its cover, page count, spine, and preflight status.
@@ -56,9 +59,19 @@ Books created in the UI are separate from the read-only `examples/` in the repo.
   delete, and a rendered preview of unsaved text. Preview is the default and is
   editable: headings, emphasis, code, links and images render in place, while
   the Markdown source stays exactly as typed. The Markdown button shows the raw
-  source. Tab indents; Cmd/Ctrl-S saves.
+  source. A formatting toolbar covers bold, italic, underline, strikethrough,
+  headings, quotes, lists, links, images, rules, alignment, indentation and
+  editor text size; buttons insert Markdown rather than storing rich text. The
+  Font menu starts with safe fonts, then book roles, pinned favourites, and
+  every installed family; choosing one applies it to a word or selection.
+  **A− / A+** and the Size menu change the selected text’s size. The separate
+  **View A− / A+** in the file bar changes only the editor zoom. Tab indents;
+  Cmd/Ctrl-B/I/K format; Cmd/Ctrl-S saves.
 - **Settings** — identity, trim, paper, pagination, typography, description,
-  keywords, categories, and prices. Raw `book.yaml` editing is one click away.
+  keywords, categories, and prices. Body, heading and mono fonts are dropdowns
+  built from the fonts installed on the machine; an optional filterable
+  multi-select pins favourites to the top of the Content editor’s font menu.
+  Raw `book.yaml` editing is one click away.
 - **Cover** — kicker, tagline, back copy, author bio, colors, pattern, spine text,
   optional front image upload, and links to the cover PDF and guides proof.
 - **Images** — upload PNG/JPG/GIF/SVG/WebP, copy the Markdown snippet, delete.
